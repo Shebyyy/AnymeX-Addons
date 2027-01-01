@@ -1,0 +1,60 @@
+name: Build FFmpeg iOS XCFramework
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "add-on/ffmpeg/build/remux_bridge.h"
+      - "add-on/ffmpeg/build/remux_bridge.c"
+      - "add-on/ffmpeg/build/build-ios-xcframework.sh"
+      - "add-on/ffmpeg/build/configure-flags.txt"
+      - "add-on/ffmpeg/build/FFMPEG_TAG"
+      - "add-on/ffmpeg/build/VERSION"
+      - ".github/workflows/build-ffmpeg-ios.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    name: Build AnymeXFFmpeg.xcframework
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Build iOS XCFramework
+        run: |
+          chmod +x add-on/ffmpeg/build/build-ios-xcframework.sh
+          bash add-on/ffmpeg/build/build-ios-xcframework.sh "${{ runner.temp }}/out-ios"
+
+      - name: Verify exported symbols
+        run: |
+          mkdir -p "${{ runner.temp }}/verify"
+          tar -xzf "${{ runner.temp }}/out-ios/AnymeXFFmpeg.xcframework.tar.gz" -C "${{ runner.temp }}/verify"
+          SYMS="$(xcrun nm -gU "${{ runner.temp }}/verify/AnymeXFFmpeg.xcframework/ios-arm64/AnymeXFFmpeg.framework/AnymeXFFmpeg")"
+          echo "$SYMS"
+          echo "$SYMS" | grep -q "_anymex_ffmpeg_remux_to_mkv"
+          if echo "$SYMS" | grep -q "_avformat_"; then
+            echo "ERROR: Unexpected libavformat symbol exported!" >&2
+            exit 1
+          fi
+
+      - name: Publish XCFramework to main
+        run: |
+          mkdir -p add-on/ffmpeg/ios
+          cp -f "${{ runner.temp }}/out-ios/AnymeXFFmpeg.xcframework.tar.gz" add-on/ffmpeg/ios/
+          cp -f "${{ runner.temp }}/out-ios/manifest.json" add-on/ffmpeg/ios/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add add-on/ffmpeg/ios/AnymeXFFmpeg.xcframework.tar.gz add-on/ffmpeg/ios/manifest.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(ffmpeg-ios): publish AnymeXFFmpeg.xcframework and manifest"
+          git push origin HEAD:main
