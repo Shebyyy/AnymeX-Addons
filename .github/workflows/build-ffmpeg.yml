@@ -71,7 +71,7 @@ jobs:
         id: setup-ndk
         with:
           ndk-version: r27c
-          local-cache: true
+          local-cache: false
 
       - name: Build FFmpeg for ${{ matrix.platform }}
         env:

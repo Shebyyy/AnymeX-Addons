@@ -201,7 +201,11 @@ echo "==> Configuring FFmpeg (${TARGET})"
   "${SRC_DIR}/configure" \
     --prefix="${BUILD_DIR}/install" \
     "${BASE_FLAGS[@]}" \
-    "${EXTRA_FLAGS[@]}"
+    "${EXTRA_FLAGS[@]}" || {
+      echo "=== ffbuild/config.log (tail) ===" >&2
+      tail -n 60 ffbuild/config.log >&2 || true
+      exit 1
+    }
 )
 
 echo "==> Building FFmpeg (${TARGET}) with -j${JOBS}"
