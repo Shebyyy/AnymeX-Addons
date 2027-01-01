@@ -82,6 +82,8 @@ typedef struct {
     int eof;
 } RemuxInput;
 
+static void close_input(RemuxInput *in);
+
 static int open_input(
     RemuxInput *in,
     const char *path,
