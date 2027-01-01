@@ -42,7 +42,7 @@
     },
     "windows-x64": {
       "path": "bin/windows-x64/ffmpeg.exe",
-      "sha256": "3310568c0366d1dfc8b8496d9c68c291fec815024492c95786ee29387a73a042",
+      "sha256": "13393a310e5cb84cd17727e3d1bef27514cb09f2a6fdd5179a749266964961bc",
       "size": 2383360,
       "executable": true
     }
