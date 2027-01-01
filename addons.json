@@ -8,7 +8,15 @@
       "version": "1.0.0",
       "path": "add-on/ffmpeg",
       "manifest": "add-on/ffmpeg/manifest.json",
-      "platforms": []
+      "platforms": [
+        "android-arm64-v8a",
+        "android-armeabi-v7a",
+        "android-x86_64",
+        "linux-x64",
+        "macos-arm64",
+        "macos-x64",
+        "windows-x64"
+      ]
     }
   ]
 }

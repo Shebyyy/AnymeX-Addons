@@ -3,5 +3,48 @@
   "id": "ffmpeg",
   "version": "1.0.0",
   "notes": "FFmpeg n7.1.1, LGPL 2.1+, local remux and probe only",
-  "files": {}
+  "files": {
+    "android-arm64-v8a": {
+      "path": "bin/android-arm64-v8a/ffmpeg",
+      "sha256": "180f884a09d5803061934c7f6e8219c5fca61dc95c743521627d2cfabf6ef1ef",
+      "size": 2434136,
+      "executable": true
+    },
+    "android-armeabi-v7a": {
+      "path": "bin/android-armeabi-v7a/ffmpeg",
+      "sha256": "bb4a99f08502b0c24ca6e678d28f041ed5b949e5065810d1dd3ef84f7ee8f311",
+      "size": 2299652,
+      "executable": true
+    },
+    "android-x86_64": {
+      "path": "bin/android-x86_64/ffmpeg",
+      "sha256": "b3886875a67262e56eeaef25f749de01717fa893c4c4426dfde60e6947a392dc",
+      "size": 2622912,
+      "executable": true
+    },
+    "linux-x64": {
+      "path": "bin/linux-x64/ffmpeg",
+      "sha256": "9f2e346cbb778136975d1a9fc682988bcc14edc6bd04a8ea454b32bf618d0246",
+      "size": 2523160,
+      "executable": true
+    },
+    "macos-arm64": {
+      "path": "bin/macos-arm64/ffmpeg",
+      "sha256": "f941d465e21adc8c320c100c48e6ac731084fa17ee44ae3d23d900d5d7c99db0",
+      "size": 2233800,
+      "executable": true
+    },
+    "macos-x64": {
+      "path": "bin/macos-x64/ffmpeg",
+      "sha256": "5a1afb4f752cbc85b4b39b2869f95be8dc27fcf7b77650eabee5b3fb29136c4b",
+      "size": 2497368,
+      "executable": true
+    },
+    "windows-x64": {
+      "path": "bin/windows-x64/ffmpeg.exe",
+      "sha256": "3310568c0366d1dfc8b8496d9c68c291fec815024492c95786ee29387a73a042",
+      "size": 2383360,
+      "executable": true
+    }
+  }
 }
