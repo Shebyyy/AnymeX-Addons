@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "ffmpeg-ios",
+  "version": "1.0.0",
+  "ffmpeg_tag": "n7.1.1",
+  "notes": "FFmpeg n7.1.1, LGPL 2.1+, dynamic XCFramework with private static libs (exports only anymex_ffmpeg_* symbols to avoid clashes with libmpv)",
+  "archive": "AnymeXFFmpeg.xcframework.tar.gz",
+  "sha256": "d857d5e6f5a5c26fc40ea6ad315ea1d826252fc7748f4fcbaf4e8f478cd936b2",
+  "size": 1196596,
+  "slices": [
+    "ios-arm64",
+    "ios-arm64-simulator"
+  ]
+}
