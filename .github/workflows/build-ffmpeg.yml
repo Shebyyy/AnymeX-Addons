@@ -42,11 +42,11 @@ jobs:
             needs_ndk: false
             needs_mingw: true
           - platform: macos-arm64
-            runner: macos-14
+            runner: macos-latest
             needs_ndk: false
             needs_mingw: false
           - platform: macos-x64
-            runner: macos-14
+            runner: macos-latest
             needs_ndk: false
             needs_mingw: false
 
