@@ -1,0 +1,138 @@
+name: Build FFmpeg Add-on
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "add-on/ffmpeg/build/**"
+      - "tools/gen_manifest.py"
+      - ".github/workflows/build-ffmpeg.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-latest
+            needs_ndk: false
+            needs_mingw: false
+          - platform: android-arm64-v8a
+            runner: ubuntu-latest
+            needs_ndk: true
+            needs_mingw: false
+          - platform: android-armeabi-v7a
+            runner: ubuntu-latest
+            needs_ndk: true
+            needs_mingw: false
+          - platform: android-x86_64
+            runner: ubuntu-latest
+            needs_ndk: true
+            needs_mingw: false
+          - platform: windows-x64
+            runner: ubuntu-latest
+            needs_ndk: false
+            needs_mingw: true
+          - platform: macos-arm64
+            runner: macos-14
+            needs_ndk: false
+            needs_mingw: false
+          - platform: macos-x64
+            runner: macos-14
+            needs_ndk: false
+            needs_mingw: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: matrix.runner == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential curl pkg-config make
+
+      - name: Install MinGW-w64 cross-compiler
+        if: matrix.needs_mingw
+        run: |
+          sudo apt-get install -y --no-install-recommends mingw-w64
+
+      - name: Setup Android NDK
+        if: matrix.needs_ndk
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r27c
+          local-cache: true
+
+      - name: Build FFmpeg for ${{ matrix.platform }}
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          chmod +x add-on/ffmpeg/build/build-ffmpeg.sh
+          bash add-on/ffmpeg/build/build-ffmpeg.sh "${{ matrix.platform }}" "${{ runner.temp }}/out/${{ matrix.platform }}"
+
+      - name: Smoke test native binary
+        if: matrix.platform == 'linux-x64' || matrix.platform == 'macos-arm64'
+        run: |
+          "${{ runner.temp }}/out/${{ matrix.platform }}/ffmpeg" -hide_banner -version | head -n 3
+          "${{ runner.temp }}/out/${{ matrix.platform }}/ffmpeg" -hide_banner -protocols
+
+      - name: Upload built binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-${{ matrix.platform }}
+          path: ${{ runner.temp }}/out/${{ matrix.platform }}/
+          if-no-files-found: error
+
+  publish:
+    name: Update manifest and commit binaries
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-bins
+
+      - name: Stage binaries into add-on/ffmpeg/bin/
+        run: |
+          rm -rf add-on/ffmpeg/bin
+          mkdir -p add-on/ffmpeg/bin
+          for dir in downloaded-bins/ffmpeg-*; do
+            platform="${dir#downloaded-bins/ffmpeg-}"
+            mkdir -p "add-on/ffmpeg/bin/${platform}"
+            cp -f "${dir}/"* "add-on/ffmpeg/bin/${platform}/"
+            if [[ -f "add-on/ffmpeg/bin/${platform}/ffmpeg" ]]; then
+              chmod +x "add-on/ffmpeg/bin/${platform}/ffmpeg"
+            fi
+          done
+          ls -lh add-on/ffmpeg/bin/*
+
+      - name: Regenerate manifests
+        run: python3 tools/gen_manifest.py
+
+      - name: Commit and push updated add-on binaries
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add add-on/ffmpeg/bin add-on/ffmpeg/manifest.json addons.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(ffmpeg): publish built binaries and manifests"
+          git push origin HEAD:main
